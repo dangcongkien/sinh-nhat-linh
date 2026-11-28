@@ -187,19 +187,24 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .msg { margin: 0; font-size: 13px; text-align: center; color: var(--ink); min-height: 20px; }
 .letter { position: relative; background: var(--paper); border-radius: 4px; padding: 22px 20px; line-height: 1.8; box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 15%, transparent);
   background-image: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px); transform-origin: 50% 0; }
-.letter.show { animation: unfold 1s cubic-bezier(.2,.8,.2,1) both; }
-@keyframes unfold { 0% { opacity: 0; transform: translateY(60px) scaleY(.25); } 55% { opacity: 1; transform: translateY(-10px) scaleY(1.03); } 100% { transform: none; } }
-.letter.show p { opacity: 0; animation: lineIn .6s ease forwards; }
-.letter.show p:nth-child(1) { animation-delay: .6s; }
-.letter.show p:nth-child(2) { animation-delay: .95s; }
-.letter.show p:nth-child(3) { animation-delay: 1.3s; }
-.letter.show p:nth-child(4) { animation-delay: 1.65s; }
-@keyframes lineIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-.letter.show .from { opacity: 1; animation: signIt 1.1s ease-in-out 2s both; }
-@keyframes signIt { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -10% 0 0); } }
 .letter p { margin: 0 0 10px; }
 .letter .from { font-family: var(--f-hand); font-size: 28px; color: var(--rose); width: fit-content; margin: 0 0 0 auto; padding: 0 4px; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
+/* Mở thư kiểu gấp ba nếp: thư rút ra dạng gấp, mở nếp trên rồi nếp dưới, cuối cùng ký tên */
+.letter.show { animation: riseFold .8s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes riseFold { from { opacity: 0; transform: translateY(70px) scale(.92); } }
+.letter.folded { background: none; box-shadow: none; padding: 0; perspective: 1000px; }
+.letter.folded .panel { position: relative; height: var(--ph); overflow: hidden; background: var(--paper); box-shadow: 0 4px 12px color-mix(in srgb, var(--ink) 14%, transparent); transition: transform .8s cubic-bezier(.3,1.25,.5,1); }
+.letter.folded .p1 { z-index: 2; border-radius: 4px 4px 0 0; transform-origin: 50% 100%; transform: rotateX(-178deg); }
+.letter.folded .p2 { z-index: 1; }
+.letter.folded .p3 { z-index: 2; border-radius: 0 0 4px 4px; transform-origin: 50% 0; transform: rotateX(178deg); }
+.letter.folded.u1 .p1, .letter.folded.u3 .p3 { transform: none; }
+.letter.folded .sheet { position: absolute; left: 0; right: 0; padding: 22px 20px; background-image: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px); }
+.letter.folded .p1 .sheet, .letter.folded .p3 .sheet { opacity: 0; transition: opacity .3s .35s; }
+.letter.folded.u1 .p1 .sheet, .letter.folded.u3 .p3 .sheet { opacity: 1; }
+.letter.folded .from { clip-path: inset(0 100% 0 0); }
+.letter.folded.u3 .p3 .from { animation: signIt 1.1s ease-in-out .6s both; }
+@keyframes signIt { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -10% 0 0); } }
 footer { text-align: center; font: 12px var(--f-mono); color: var(--muted); }
 /* Bộ chọn màu */
 .picker { background: var(--paper); border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 4px 14px color-mix(in srgb, var(--ink) 10%, transparent); }
@@ -429,12 +434,46 @@ document.getElementById("lockForm").addEventListener("submit", e => {
     setTimeout(() => { form.hidden = true; env.classList.add("open"); }, 550);
     // 3. Lá thư trượt ra và mở ra, chữ hiện dần, ký tên
     setTimeout(() => {
-      letter.hidden = false; letter.classList.add("show");
+      letter.hidden = false;
+      foldLetter(letter);
+      letter.classList.add("show");
       letter.scrollIntoView({ behavior: "smooth", block: "center" });
-      confetti();
+      setTimeout(() => letter.classList.add("u1"), 900);   // mở nếp trên
+      setTimeout(() => letter.classList.add("u3"), 1600);  // mở nếp dưới, rồi ký tên
+      setTimeout(confetti, 2200);
+      setTimeout(() => flattenLetter(letter), 3600);       // trả lá thư về dạng thường
     }, 1250);
   } else msg.textContent = "Chưa đúng rồi, em thử lại nha. Gợi ý: là hôm nay đó.";
 });
+
+// Chia lá thư thành 3 nếp bằng nhau; mỗi nếp hiện đúng 1/3 nội dung của cùng một tờ giấy
+function foldLetter(el) {
+  const H = el.offsetHeight, ph = H / 3;
+  const sheet = document.createElement("div");
+  sheet.className = "sheet";
+  while (el.firstChild) sheet.appendChild(el.firstChild);
+  el._sheet = sheet;
+  el.classList.add("folded");
+  el.style.setProperty("--ph", ph + "px");
+  for (let i = 0; i < 3; i++) {
+    const panel = document.createElement("div");
+    panel.className = "panel p" + (i + 1);
+    const copy = sheet.cloneNode(true);
+    copy.style.top = (-i * ph) + "px";
+    copy.style.height = H + "px";
+    if (i !== 1) panel.setAttribute("aria-hidden", "true");
+    panel.appendChild(copy);
+    el.appendChild(panel);
+  }
+}
+function flattenLetter(el) {
+  if (!el._sheet) return;
+  el.textContent = "";
+  while (el._sheet.firstChild) el.appendChild(el._sheet.firstChild);
+  el._sheet = null;
+  el.classList.remove("folded", "u1", "u3");
+  el.style.removeProperty("--ph");
+}
 </script>
 </body>
 </html>

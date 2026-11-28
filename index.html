@@ -239,18 +239,17 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 @media (max-width: 560px) { .music { padding: 0 6px; height: 44px; width: 44px; justify-content: center; } .music .bars, .music #musicTxt { display: none; } }
 footer small { display: block; margin-top: 4px; opacity: .8; }
 /* Màn mở đầu: chạm để mở thiệp (đồng thời bật nhạc nền) */
-.intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; cursor: pointer; padding: 24px;
+.intro { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 24px;
   background: var(--desk); background-image: radial-gradient(color-mix(in srgb, var(--ink) 10%, transparent) 1px, transparent 1px); background-size: 18px 18px;
   transition: opacity .6s ease, visibility .6s; }
 .intro.out { opacity: 0; visibility: hidden; pointer-events: none; }
-.intro:focus-visible { outline: none; }
-.intro:focus-visible .intro-cta { outline: 2px solid var(--ink); outline-offset: 4px; }
+.intro-cta:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 .intro-card { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; transition: transform .6s ease; }
 .intro.out .intro-card { transform: scale(1.08); }
 .intro-seal { width: 92px; height: 92px; margin: 0 0 14px; }
 .intro-card small { font: 500 12px var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .intro-card h1 { margin: 0; font: 700 56px/1.1 var(--f-hand); color: var(--rose); }
-.intro-cta { margin-top: 18px; font: 700 15px var(--f-head); color: var(--paper); background: var(--rose); border-radius: 999px; padding: 12px 26px;
+.intro-cta { margin-top: 18px; border: 0; cursor: pointer; font: 700 15px var(--f-head); color: var(--paper); background: var(--rose); border-radius: 999px; padding: 12px 26px;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--rose) 40%, transparent); animation: goPulse 1.8s ease-out infinite; }
 .intro-note { margin: 14px 0 0; display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--f-head); color: var(--muted); }
 .intro-note svg { width: 16px; height: 16px; flex: none; }
@@ -271,12 +270,12 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
 </style>
 </head>
 <body>
-<div class="intro" id="intro" role="button" tabindex="0" aria-label="Chạm để mở thiệp">
+<div class="intro" id="intro">
   <div class="intro-card">
     <div class="seal intro-seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="wax" d="M32.0 1.0 Q36.9 4.4 42.6 2.9 Q46.0 7.8 51.9 8.3 Q53.4 14.0 58.8 16.5 Q58.3 22.4 62.5 26.6 Q60.0 32.0 62.5 37.4 Q58.3 41.6 58.8 47.5 Q53.4 50.0 51.9 55.7 Q46.0 56.2 42.6 61.1 Q36.9 59.6 32.0 63.0 Q27.1 59.6 21.4 61.1 Q18.0 56.2 12.1 55.7 Q10.6 50.0 5.2 47.5 Q5.7 41.6 1.5 37.4 Q4.0 32.0 1.5 26.6 Q5.7 22.4 5.2 16.5 Q10.6 14.0 12.1 8.3 Q18.0 7.8 21.4 2.9 Q27.1 4.4 32.0 1.0Z"/><circle class="ring" cx="32" cy="32" r="22"/><g transform="translate(0 2.5)"><path class="heart" d="M32 45 C20 37 16 31 16 25.5 C16 21 19.5 18 23.5 18 C27 18 30 20 32 23 C34 20 37 18 40.5 18 C44.5 18 48 21 48 25.5 C48 31 44 37 32 45Z"/><text x="32.7" y="35" text-anchor="middle">L</text></g></svg></div>
     <small>Có một tấm thiệp gửi</small>
     <h1>Linh</h1>
-    <span class="intro-cta">Chạm để mở thiệp</span>
+    <button class="intro-cta" id="introBtn" type="button">Chạm để mở thiệp</button>
     <p class="intro-note"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Thiệp có nhạc nhẹ, em mở loa nhỏ thôi nha</p>
   </div>
 </div>
@@ -376,7 +375,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
       <div class="letter" id="letter" hidden>
         <!-- <p>Gửi Linh,</p> -->
         <p>Chúc em tuổi mới thật nhiều sức khoẻ, công việc thuận lợi, và luôn có lý do để cười mỗi ngày.</p>
-        <p>Mong thứ này có thể làm em cười một chút.</p>
+        <p>Mong món quà nhỏ này có thể làm em cười một chút.</p>
         <p class="from">K</p>
       </div>
     </div>
@@ -489,7 +488,8 @@ function musicAuto() { if (!musicOff && bgm.paused) musicPlay(); }
 let armed = false;
 function armFirstTouch() {
   if (armed) return; armed = true;
-  const go = () => { ["pointerdown", "touchend", "keydown", "click"].forEach(ev => document.removeEventListener(ev, go, true)); armed = false; musicAuto(); };
+  const go = () => { if (document.body.classList.contains("intro-on")) return; // đang ở màn mở đầu: chờ bấm nút mở thiệp
+    ["pointerdown", "touchend", "keydown", "click"].forEach(ev => document.removeEventListener(ev, go, true)); armed = false; musicAuto(); };
   ["pointerdown", "touchend", "keydown", "click"].forEach(ev => document.addEventListener(ev, go, true));
 }
 // Bảng chỉnh nhạc
@@ -523,9 +523,10 @@ function openIntro() {
   document.body.classList.remove("intro-on");
   setTimeout(() => intro.remove(), 700);
 }
-intro.addEventListener("click", openIntro);
-intro.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openIntro(); } });
-intro.focus({ preventScroll: true });
+// Chỉ mở thiệp khi bấm đúng nút
+const introBtn = document.getElementById("introBtn");
+introBtn.addEventListener("click", openIntro);
+introBtn.focus({ preventScroll: true });
 
 function startScan() {
   if (busy) return;

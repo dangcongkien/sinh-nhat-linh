@@ -116,6 +116,50 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .btn { font: 700 15px var(--f-head); color: var(--paper); background: var(--rose); border: 0; border-radius: 999px; padding: 12px 24px; cursor: pointer; }
 .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .btn:disabled { opacity: .5; cursor: default; }
+/* Nút quét nổi bật */
+.cta { display: grid; place-items: center; gap: 8px; margin: 18px 0 8px; }
+.cta[hidden] { display: none; }
+.go { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; width: min(100%, 330px); padding: 12px 24px 12px 12px; border: 0; border-radius: 999px; background: var(--rose); color: var(--paper); cursor: pointer; text-align: left; font: inherit;
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--rose) 40%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--ink) 18%, transparent);
+  animation: goPulse 1.8s ease-out infinite; transition: transform .15s, background-color .4s; }
+.go:hover { transform: translateY(-2px); }
+.go:active { transform: translateY(1px) scale(.98); }
+.go:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+.go::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--paper) 35%, transparent), transparent); animation: goSheen 2.6s ease-in-out infinite; }
+.go-ic { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--paper); color: var(--rose); }
+.go-ic svg { width: 18px; height: 18px; margin-left: 3px; }
+.go-txt { position: relative; z-index: 1; display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.go-txt b { font: 800 17px var(--f-head); }
+.go-txt small { font: 500 11px var(--f-mono); letter-spacing: .04em; opacity: .9; }
+.go-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.go:disabled { cursor: progress; animation: none; transform: none; }
+.go:disabled::after { display: none; }
+.cta-note { font: 500 12px var(--f-mono); color: var(--muted); animation: nudge 1.4s ease-in-out infinite; }
+.go:disabled + .cta-note { visibility: hidden; }
+@keyframes goPulse { 0% { box-shadow: 0 8px 22px color-mix(in srgb, var(--rose) 40%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 0 0 0 color-mix(in srgb, var(--rose) 55%, transparent); }
+  70%, 100% { box-shadow: 0 8px 22px color-mix(in srgb, var(--rose) 40%, transparent), inset 0 -3px 0 color-mix(in srgb, var(--ink) 18%, transparent), 0 0 0 16px transparent; } }
+@keyframes goSheen { 0%, 55% { left: -60%; } 100% { left: 130%; } }
+@keyframes nudge { 50% { transform: translateY(-3px); } }
+.figure { cursor: pointer; }
+.figure.scanning, .figure.done { cursor: default; }
+.again { font: 600 13px var(--f-head); color: var(--rose); background: transparent; border: 1.5px solid var(--rose); border-radius: 999px; padding: 8px 18px; cursor: pointer; }
+.again[hidden] { display: none; }
+.again:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* Mục checks: ẩn, quét xong mới mở ra */
+.checks-wrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .6s ease; }
+.checks-wrap > div { overflow: hidden; min-height: 0; }
+.checks-wrap.show { grid-template-rows: 1fr; }
+.checks li { opacity: 0; transform: translateX(-16px); transition: opacity .45s, transform .45s; }
+.checks-wrap.show li { opacity: 1; transform: none; transition-delay: calc(var(--i, 0) * 110ms + .2s); }
+.checks .v { opacity: 0; transform: translateY(4px); transition: opacity .3s, transform .3s; }
+.checks li.on .v { opacity: 1; transform: none; }
+.checks li.on .box { animation: tickPop .35s ease; }
+@keyframes tickPop { 50% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) {
+  .go, .go::after, .cta-note { animation: none; }
+  .checks-wrap, .checks li, .checks .v { transition: none; }
+}
 .center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hint { font-size: 13px; color: var(--muted); text-align: center; }
 
@@ -159,7 +203,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
 <div class="wrap">
 
   <div class="picker" role="group" aria-labelledby="pickTitle">
-    <div class="picker-head"><b id="pickTitle">Em thích màu nào? Chạm để đổi</b><span id="pickName">Be sữa &amp; Sage</span></div>
+    <div class="picker-head"><b id="pickTitle">Em thích màu nào?</b><span id="pickName">Be sữa &amp; Sage</span></div>
     <div class="swatches" id="swatches"></div>
   </div>
 
@@ -190,6 +234,16 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
     </div>
     <p class="caption">Hình 1. Ảnh chụp mẫu, đo bằng mắt của người kiểm</p>
 
+    <div class="cta" id="cta">
+      <button class="go" id="run" type="button">
+        <span class="go-fill" id="goFill"></span>
+        <span class="go-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg></span>
+        <span class="go-txt"><b id="goLabel">Bấm để kiểm tra</b><small id="goSub">Máy quét ảnh &amp; đóng dấu</small></span>
+      </button>
+      <span class="cta-note">↑ chạm vào nút hoặc vào ảnh nha</span>
+    </div>
+
+    <div class="checks-wrap" id="checksWrap"><div>
     <ul class="checks" id="checks">
       <li><span class="box"></span><span class="n">Nụ cười<small>Độ sáng vượt cả đèn chiếu sáng của camera</small></span><span class="v">100%</span></li>
       <li><span class="box"></span><span class="n">Độ dễ thương<small>Nằm trên giới hạn trên UCL</small></span><span class="v">&gt; UCL</span></li>
@@ -197,6 +251,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
       <li><span class="box"></span><span class="n">Số lỗi phát hiện<small>Trên tổng số lần anh nhìn</small></span><span class="v">0 / 9 999</span></li>
       <li><span class="box"></span><span class="n">Tuổi mới<small>Xinh hơn phiên bản năm ngoái</small></span><span class="v">+1</span></li>
     </ul>
+    </div></div>
 
     <div class="t-foot">
       <div class="barcode" aria-hidden="true"></div>
@@ -207,8 +262,8 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
   </article>
 
   <div class="center">
-    <button class="btn" id="run">Kiểm tra và đóng dấu</button>
-    <span class="hint" id="hint">Bấm để anh chấm từng mục</span>
+    <button class="again" id="again" type="button" hidden>↻ Kiểm tra lại</button>
+    <span class="hint" id="hint" aria-live="polite"></span>
   </div>
 
   <section class="env-wrap" aria-labelledby="envTitle">
@@ -290,11 +345,19 @@ function confetti() {
 }
 
 const items = [...document.querySelectorAll("#checks li")];
-const runBtn = document.getElementById("run"), hint = document.getElementById("hint");
+items.forEach((li, i) => li.style.setProperty("--i", i));
+const runBtn = document.getElementById("run"), againBtn = document.getElementById("again"), hint = document.getElementById("hint");
+const cta = document.getElementById("cta"), wrap = document.getElementById("checksWrap");
+const goLabel = document.getElementById("goLabel"), goSub = document.getElementById("goSub"), goFill = document.getElementById("goFill");
 const fig = document.getElementById("figure"), stamp = document.getElementById("stamp");
 const phases = [[0, "ĐANG KHỞI ĐỘNG CAMERA"], [12, "ĐANG QUÉT ẢNH..."], [45, "ĐANG TÌM KHUÔN MẶT"], [65, "ĐANG PHÂN TÍCH"], [85, "ĐANG ĐO CHỈ TIÊU"]];
-runBtn.addEventListener("click", () => {
-  runBtn.disabled = true; hint.textContent = "Máy đang quét ảnh mẫu...";
+let busy = false;
+function startScan() {
+  if (busy) return;
+  busy = true;
+  runBtn.disabled = true; againBtn.hidden = true; cta.hidden = false;
+  hint.textContent = "";
+  wrap.classList.remove("show");
   items.forEach(li => li.classList.remove("on"));
   stamp.classList.remove("down"); void stamp.offsetWidth;
   fig.classList.remove("done", "found"); fig.classList.add("scanning");
@@ -302,23 +365,34 @@ runBtn.addEventListener("click", () => {
   const dur = reduced ? 600 : 4000, t0 = performance.now();
   (function step(now) {
     const p = Math.max(0, Math.min(100, Math.round((now - t0) / dur * 100)));
+    const phase = phases.filter(f => p >= f[0]).pop()[1];
     document.getElementById("hudPct").textContent = p + "%";
     document.getElementById("hudBar").style.width = p + "%";
-    document.getElementById("hudTxt").textContent = phases.filter(f => p >= f[0]).pop()[1];
+    document.getElementById("hudTxt").textContent = phase;
+    goFill.style.width = p + "%";
+    goLabel.textContent = "Đang quét " + p + "%";
+    goSub.textContent = phase;
     if (p >= 45) fig.classList.add("found");
     if (p < 100) return requestAnimationFrame(step);
     fig.classList.remove("scanning"); fig.classList.add("done");
     document.getElementById("hudTxt").textContent = "HOÀN TẤT · PASS";
+    cta.hidden = true;
+    goFill.style.width = "0"; goLabel.textContent = "Bấm để kiểm tra"; goSub.textContent = "Máy quét ảnh & đóng dấu";
+    wrap.classList.add("show");
     hint.textContent = "Đang chấm từng mục...";
-    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), reduced ? 0 : 300 * (i + 1)));
+    const base = reduced ? 0 : 750, gap = reduced ? 0 : 320;
+    items.forEach((li, i) => setTimeout(() => li.classList.add("on"), base + gap * i));
     setTimeout(() => {
       stamp.classList.add("down");
       hint.textContent = "Đạt chuẩn. Có thư gửi kèm bên dưới nhé.";
-      runBtn.disabled = false; runBtn.textContent = "Kiểm tra lại";
+      runBtn.disabled = false; againBtn.hidden = false; busy = false;
       confetti();
-    }, reduced ? 0 : 300 * (items.length + 1) + 200);
+    }, base + gap * items.length + (reduced ? 0 : 200));
   })(t0);
-});
+}
+runBtn.addEventListener("click", startScan);
+againBtn.addEventListener("click", startScan);
+fig.addEventListener("click", () => { if (!fig.classList.contains("done")) startScan(); });
 
 const dob = document.getElementById("dob"), msg = document.getElementById("lockMsg");
 dob.addEventListener("input", () => { let v = dob.value.replace(/\D/g, "").slice(0, 4); if (v.length > 2) v = v.slice(0, 2) + "/" + v.slice(2); dob.value = v; });

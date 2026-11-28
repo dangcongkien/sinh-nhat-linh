@@ -63,10 +63,13 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .dim.w span { position: relative; top: -16px; background: var(--paper); padding: 0 6px; }
 .dim.h { top: 0; bottom: 0; right: -22px; border-right: 1px solid var(--rose); width: 0; }
 .dim.h span { position: absolute; top: 50%; left: 6px; transform: translateY(-50%) rotate(90deg); transform-origin: left center; white-space: nowrap; background: var(--paper); padding: 0 6px; }
-.callout { position: absolute; font: 600 11px var(--f-mono); color: var(--ink); background: var(--paper); border: 1px solid var(--ink); padding: 2px 6px; white-space: nowrap; }
-.callout::after { content: ""; position: absolute; width: 28px; height: 1px; background: var(--ink); top: 50%; }
-.c1 { left: -12%; top: 62%; } .c1::after { left: 100%; }
-.c2 { right: -10%; top: 30%; } .c2::after { right: 100%; }
+.callout { position: absolute; display: flex; align-items: center; transform: translateY(-50%); font: 600 11px var(--f-mono); color: var(--ink); white-space: nowrap; pointer-events: none; }
+.callout b { font: inherit; background: var(--paper); border: 1px solid var(--ink); padding: 2px 6px; flex: none; }
+.callout::after { content: ""; flex: 1; height: 1px; background: var(--ink); box-shadow: 0 0 0 .5px color-mix(in srgb, var(--paper) 70%, transparent); }
+.callout::before { content: ""; position: absolute; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ink); box-sizing: border-box; }
+/* Toạ độ đo từ ảnh: môi ≈ (41%, 52%), mắt phải ≈ (66%, 26%) của khung ảnh */
+.c1 { left: -12%; right: 59%; top: 52%; } .c1::before { right: -3px; }
+.c2 { left: 66%; right: -10%; top: 26%; flex-direction: row-reverse; } .c2::before { left: -3px; }
 .lens { position: relative; overflow: hidden; border-radius: 4px; }
 .lens img { transition: filter 1s; }
 .figure.scanning .lens img { filter: grayscale(1) contrast(1.1); }
@@ -85,7 +88,7 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .hud .pct { position: absolute; right: 8px; top: 6px; font: 800 18px var(--f-mono); color: #fff; text-shadow: 0 1px 3px rgba(0,0,0,.6); font-variant-numeric: tabular-nums; }
 .hud .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.3); }
 .hud .bar b { display: block; height: 100%; width: 0; background: var(--stamp); }
-.hud .box2 { position: absolute; left: 24%; top: 22%; width: 52%; height: 50%; border: 2px solid var(--stamp); opacity: 0; transform: scale(1.2); transition: opacity .3s, transform .3s; }
+.hud .box2 { position: absolute; left: 28%; top: 10%; width: 51%; height: 56%; border: 2px solid var(--stamp); opacity: 0; transform: scale(1.2); transition: opacity .3s, transform .3s; }
 .figure.found .hud .box2 { opacity: 1; transform: none; }
 .callout { opacity: 0; transition: opacity .4s; }
 .figure.done .callout, .figure.done .dim { opacity: 1; }
@@ -182,10 +185,10 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
         </div>
       </div>
       <span class="dim h"><span>Đáng yêu: vượt chuẩn</span></span>
-      <span class="callout c1">Nụ cười ✓</span>
-      <span class="callout c2">Ánh mắt ✓</span>
+      <span class="callout c1"><b>Nụ cười ✓</b></span>
+      <span class="callout c2"><b>Ánh mắt ✓</b></span>
     </div>
-    <p class="caption">Hình 1. Ảnh chụp mẫu, đo bằng tim của người kiểm</p>
+    <p class="caption">Hình 1. Ảnh chụp mẫu, đo bằng mắt của người kiểm</p>
 
     <ul class="checks" id="checks">
       <li><span class="box"></span><span class="n">Nụ cười<small>Độ sáng vượt cả đèn chiếu sáng của camera</small></span><span class="v">100%</span></li>
@@ -223,8 +226,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
       <div class="letter" id="letter" hidden>
         <p>Gửi Linh,</p>
         <p>Chúc em tuổi mới thật nhiều sức khoẻ, công việc thuận lợi, và luôn có lý do để cười mỗi ngày.</p>
-        <p>Anh không giỏi nói mấy lời hoa mỹ, nên anh làm tấm phiếu này bằng đúng thứ anh làm hằng ngày. Kết quả thì em thấy rồi đó: đạt chuẩn, không cần kiểm lại.</p>
-        <p>Hôm nào em rảnh, cho anh mời em một bữa tối bù sinh nhật nhé.</p>
+        <p>Mong thứ này có thể làm em cười một chút.</p>
         <p class="from">Anh</p>
       </div>
     </div>

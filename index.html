@@ -283,7 +283,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
   <div class="music-panel" id="musicPanel" hidden>
     <div class="mp-head"><b>Nhạc nền</b><small>“Whispers of the Wind”</small></div>
     <button class="mp-toggle" id="mpToggle" type="button">Tạm dừng</button>
-    <label class="mp-vol" id="mpVolRow" for="mpVol"><span>Âm lượng</span><input type="range" id="mpVol" min="0" max="100" step="5"><b id="mpVolTxt">10%</b></label>
+    <label class="mp-vol" id="mpVolRow" for="mpVol"><span>Âm lượng</span><input type="range" id="mpVol" min="0" max="100" step="5"><b id="mpVolTxt">5%</b></label>
     <p class="mp-ios" id="mpIos" hidden>Trên iPhone, em chỉnh bằng nút âm lượng bên hông máy nhé.</p>
   </div>
   <button class="music" id="musicBtn" type="button" aria-expanded="false" aria-controls="musicPanel" aria-label="Nhạc nền: mở bảng chỉnh">
@@ -449,7 +449,7 @@ let busy = false;
 // ===== Nhạc nền: tự phát khi mở trang (hoặc ngay lần chạm đầu tiên nếu trình duyệt chặn), âm lượng tăng dần, có bảng bật/tắt và chỉnh âm lượng =====
 const bgm = document.getElementById("bgm"), musicBtn = document.getElementById("musicBtn"), musicTxt = document.getElementById("musicTxt");
 const panel = document.getElementById("musicPanel"), mpToggle = document.getElementById("mpToggle"), mpVol = document.getElementById("mpVol"), mpVolTxt = document.getElementById("mpVolTxt");
-let bgmVol = 0.10, musicOff = false, fadeTimer = null, pausedByHide = false;
+let bgmVol = 0.05, musicOff = false, fadeTimer = null, pausedByHide = false;
 try {
   musicOff = localStorage.getItem("linh-music") === "off";
 } catch (e) {}

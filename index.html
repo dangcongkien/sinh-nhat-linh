@@ -208,8 +208,20 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .letter.folded.u3 .p3 .from { animation: signIt 1.1s ease-in-out .6s both; }
 @keyframes signIt { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -10% 0 0); } }
 /* Nhạc nền: nút bật/tắt nổi ở góc dưới phải */
-.music { position: fixed; z-index: 40; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; cursor: pointer;
+.music-wrap { position: fixed; z-index: 40; right: calc(14px + env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.music-panel { width: 230px; max-width: calc(100vw - 28px); background: var(--paper); color: var(--ink); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ink) 22%, transparent); transform-origin: 100% 100%; animation: mpIn .2s ease-out; transition: background-color .4s, color .4s; }
+@keyframes mpIn { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.mp-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.mp-head b { font: 800 14px var(--f-head); white-space: nowrap; flex: none; }
+.mp-head small { min-width: 0; font: 500 11px var(--f-mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-toggle { font: 700 13px var(--f-head); color: var(--paper); background: var(--rose); border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; transition: background-color .4s; }
+.mp-toggle:focus-visible, .mp-vol input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.mp-vol { display: grid; grid-template-columns: auto 1fr 38px; align-items: center; gap: 8px; font: 600 12px var(--f-mono); color: var(--muted); }
+.mp-vol input { width: 100%; accent-color: var(--rose); }
+.mp-vol b { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mp-ios { margin: 0; font-size: 12px; color: var(--muted); }
+.music { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; cursor: pointer;
   background: var(--paper); color: var(--ink); font: 600 12px var(--f-mono);
   box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 18%, transparent); transition: background-color .4s, color .4s, transform .15s; }
 .music:active { transform: scale(.96); }
@@ -243,12 +255,20 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
 </head>
 <body>
 <canvas id="confetti" aria-hidden="true"></canvas>
-<audio id="bgm" src="assets/whispers-of-the-wind.mp3" loop preload="none"></audio>
-<button class="music" id="musicBtn" type="button" aria-pressed="false" aria-label="Bật nhạc nền">
-  <span class="disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5V6.2l10-2.2v11.3a3 3 0 1 1-2-2.83V7.5l-6 1.32v8.68a3 3 0 1 1-2-2.83z"/></svg></span>
-  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span id="musicTxt">Bật nhạc</span>
-</button>
+<audio id="bgm" src="assets/whispers-of-the-wind.mp3" loop preload="auto"></audio>
+<div class="music-wrap" id="musicWrap">
+  <div class="music-panel" id="musicPanel" hidden>
+    <div class="mp-head"><b>Nhạc nền</b><small>“Whispers of the Wind”</small></div>
+    <button class="mp-toggle" id="mpToggle" type="button">Tạm dừng</button>
+    <label class="mp-vol" id="mpVolRow" for="mpVol"><span>Âm lượng</span><input type="range" id="mpVol" min="0" max="100" step="5"><b id="mpVolTxt">35%</b></label>
+    <p class="mp-ios" id="mpIos" hidden>Trên iPhone, em chỉnh bằng nút âm lượng bên hông máy nhé.</p>
+  </div>
+  <button class="music" id="musicBtn" type="button" aria-expanded="false" aria-controls="musicPanel" aria-label="Nhạc nền: mở bảng chỉnh">
+    <span class="disc" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5V6.2l10-2.2v11.3a3 3 0 1 1-2-2.83V7.5l-6 1.32v8.68a3 3 0 1 1-2-2.83z"/></svg></span>
+    <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span id="musicTxt">Nhạc nền</span>
+  </button>
+</div>
 <div class="wrap">
 
   <div class="picker" role="group" aria-labelledby="pickTitle">
@@ -403,16 +423,23 @@ const fig = document.getElementById("figure"), stamp = document.getElementById("
 const SCAN_MS = 9000, PASSES = 2;
 const phases = [[0, "ĐANG KHỞI ĐỘNG CAMERA"], [5, "QUÉT LẦN 1/2..."], [28, "LẦN 1/2 · TÌM KHUÔN MẶT"], [50, "QUÉT LẦN 2/2 · XÁC NHẬN"], [72, "LẦN 2/2 · PHÂN TÍCH"], [90, "ĐANG ĐO CHỈ TIÊU"]];
 let busy = false;
-// ===== Nhạc nền: bắt đầu khi Linh bấm kiểm tra (trình duyệt chỉ cho phát sau một lần chạm), âm lượng tăng dần, có nút bật/tắt =====
+// ===== Nhạc nền: tự phát khi mở trang (hoặc ngay lần chạm đầu tiên nếu trình duyệt chặn), âm lượng tăng dần, có bảng bật/tắt và chỉnh âm lượng =====
 const bgm = document.getElementById("bgm"), musicBtn = document.getElementById("musicBtn"), musicTxt = document.getElementById("musicTxt");
-const BGM_VOL = 0.55;
-let musicOff = false, fadeTimer = null, pausedByHide = false;
-try { musicOff = localStorage.getItem("linh-music") === "off"; } catch (e) {}
+const panel = document.getElementById("musicPanel"), mpToggle = document.getElementById("mpToggle"), mpVol = document.getElementById("mpVol"), mpVolTxt = document.getElementById("mpVolTxt");
+let bgmVol = 0.35, musicOff = false, fadeTimer = null, pausedByHide = false;
+try {
+  musicOff = localStorage.getItem("linh-music") === "off";
+  const sv = parseFloat(localStorage.getItem("linh-vol")); if (!isNaN(sv)) bgmVol = Math.min(1, Math.max(0, sv));
+} catch (e) {}
+// iPhone không cho trang web chỉnh âm lượng: thử đặt rồi đọc lại
+const canSetVolume = (() => { const t = new Audio(); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; })();
+if (!canSetVolume) { document.getElementById("mpVolRow").hidden = true; document.getElementById("mpIos").hidden = false; }
+function showVol() { mpVol.value = Math.round(bgmVol * 100); mpVolTxt.textContent = Math.round(bgmVol * 100) + "%"; }
+showVol();
 function setMusicUI(on) {
   musicBtn.classList.toggle("on", on);
-  musicBtn.setAttribute("aria-pressed", String(on));
-  musicBtn.setAttribute("aria-label", on ? "Tắt nhạc nền" : "Bật nhạc nền");
-  musicTxt.textContent = on ? "Đang phát" : "Bật nhạc";
+  musicTxt.textContent = on ? "Đang phát" : "Nhạc nền";
+  mpToggle.textContent = on ? "Tạm dừng" : "Phát nhạc";
 }
 function fadeTo(target, ms, done) {
   clearInterval(fadeTimer);
@@ -424,25 +451,43 @@ function fadeTo(target, ms, done) {
   }, 50);
 }
 function musicPlay() {
-  if (!bgm.paused) { setMusicUI(true); fadeTo(BGM_VOL, 800); return; } // đang tắt dần thì bật lại
+  if (!bgm.paused) { setMusicUI(true); fadeTo(bgmVol, 800); return; } // đang tắt dần thì bật lại
   bgm.volume = 0;
   const p = bgm.play();
   setMusicUI(true);
-  if (p && p.catch) p.catch(() => setMusicUI(false));
-  fadeTo(BGM_VOL, 2500);
+  fadeTo(bgmVol, 2500);
+  if (p && p.catch) p.catch(() => { setMusicUI(false); clearInterval(fadeTimer); armFirstTouch(); });
 }
 function musicPause() { setMusicUI(false); fadeTo(0, 500, () => bgm.pause()); }
-function musicAuto() { if (!musicOff) musicPlay(); }
-musicBtn.addEventListener("click", () => {
-  if (bgm.paused || !musicBtn.classList.contains("on")) { musicOff = false; musicPlay(); }
-  else { musicOff = true; musicPause(); }
+function musicAuto() { if (!musicOff && bgm.paused) musicPlay(); }
+// Trình duyệt thường chặn phát nhạc khi chưa chạm: chờ lần chạm/bấm đầu tiên ở bất kỳ đâu rồi phát
+let armed = false;
+function armFirstTouch() {
+  if (armed) return; armed = true;
+  const go = () => { ["pointerdown", "touchend", "keydown", "click"].forEach(ev => document.removeEventListener(ev, go, true)); armed = false; musicAuto(); };
+  ["pointerdown", "touchend", "keydown", "click"].forEach(ev => document.addEventListener(ev, go, true));
+}
+// Bảng chỉnh nhạc
+function openPanel(open) { panel.hidden = !open; musicBtn.setAttribute("aria-expanded", String(open)); }
+musicBtn.addEventListener("click", () => openPanel(panel.hidden));
+document.addEventListener("click", e => { if (!panel.hidden && !document.getElementById("musicWrap").contains(e.target)) openPanel(false); });
+mpToggle.addEventListener("click", () => {
+  if (musicBtn.classList.contains("on")) { musicOff = true; musicPause(); } else { musicOff = false; musicPlay(); }
   try { localStorage.setItem("linh-music", musicOff ? "off" : "on"); } catch (e) {}
+});
+mpVol.addEventListener("input", () => {
+  bgmVol = mpVol.value / 100; showVol();
+  clearInterval(fadeTimer); bgm.volume = bgmVol;
+  try { localStorage.setItem("linh-vol", String(bgmVol)); } catch (e) {}
 });
 // Tạm dừng khi chuyển app/tab, quay lại thì phát tiếp
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (!bgm.paused) { pausedByHide = true; bgm.pause(); } }
-  else if (pausedByHide) { pausedByHide = false; if (!musicOff) bgm.play().catch(() => setMusicUI(false)); }
+  else if (pausedByHide) { pausedByHide = false; if (!musicOff) bgm.play().catch(() => { setMusicUI(false); armFirstTouch(); }); }
 });
+// Mở trang là phát luôn
+setMusicUI(false);
+musicAuto();
 
 function startScan() {
   if (busy) return;

@@ -105,7 +105,7 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 
 .t-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 20px; }
 .barcode { height: 38px; width: 150px; max-width: 100%; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 11px, transparent 11px 12px); }
-.sign { font-family: var(--f-hand); font-size: 22px; color: var(--ink); }
+.sign { font-family: var(--f-hand); font-size: 22px; color: var(--ink); text-align: center; }
 .sign small { display: block; font: 11px var(--f-mono); color: var(--muted); }
 
 .stamp { position: absolute; right: 18px; top: 44%; font: 800 34px var(--f-mono); letter-spacing: .12em; color: var(--stamp); border: 4px double var(--stamp); border-radius: 8px; padding: 4px 16px; transform: rotate(-14deg) scale(2.2); opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
@@ -169,7 +169,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
         <small>Phiếu kiểm tra xuất xưởng</small>
         <h1 id="t1">Mẫu số 1: <span>Linh</span></h1>
       </div>
-      <div class="t-meta">Ngày <b>29/11/2026</b><br>Lô <b>SN-2911</b><br>Người kiểm <b>Anh</b></div>
+      <div class="t-meta">Ngày <b>29/11/2026</b><br>Lô <b>SN-2911</b></div>
     </div>
 
     <div class="figure" id="figure">
@@ -200,7 +200,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
 
     <div class="t-foot">
       <div class="barcode" aria-hidden="true"></div>
-      <div class="sign">Anh<small>Chữ ký người kiểm</small></div>
+      <div class="sign"><small>Chữ ký người kiểm</small>K</div>
     </div>
 
     <div class="stamp" id="stamp">PASS<small>ĐẠT CHUẨN</small></div>
@@ -227,7 +227,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
         <p>Gửi Linh,</p>
         <p>Chúc em tuổi mới thật nhiều sức khoẻ, công việc thuận lợi, và luôn có lý do để cười mỗi ngày.</p>
         <p>Mong thứ này có thể làm em cười một chút.</p>
-        <p class="from">Anh</p>
+        <p class="from">K</p>
       </div>
     </div>
   </section>

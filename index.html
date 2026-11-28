@@ -252,6 +252,8 @@ footer small { display: block; margin-top: 4px; opacity: .8; }
 .intro-card h1 { margin: 0; font: 700 56px/1.1 var(--f-hand); color: var(--rose); }
 .intro-cta { margin-top: 18px; font: 700 15px var(--f-head); color: var(--paper); background: var(--rose); border-radius: 999px; padding: 12px 26px;
   box-shadow: 0 8px 22px color-mix(in srgb, var(--rose) 40%, transparent); animation: goPulse 1.8s ease-out infinite; }
+.intro-note { margin: 14px 0 0; display: inline-flex; align-items: center; gap: 6px; font: 500 12px var(--f-head); color: var(--muted); }
+.intro-note svg { width: 16px; height: 16px; flex: none; }
 body.intro-on { overflow: hidden; }
 footer { text-align: center; font: 12px var(--f-mono); color: var(--muted); }
 /* Bộ chọn màu */
@@ -275,6 +277,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
     <small>Có một tấm thiệp gửi</small>
     <h1>Linh</h1>
     <span class="intro-cta">Chạm để mở thiệp</span>
+    <p class="intro-note"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>Thiệp có nhạc nhẹ, em mở loa nhỏ thôi nha</p>
   </div>
 </div>
 <canvas id="confetti" aria-hidden="true"></canvas>

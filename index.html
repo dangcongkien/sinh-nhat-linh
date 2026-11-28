@@ -158,26 +158,27 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .checks-wrap.show .t-foot { opacity: 1; transform: none; transition-delay: .85s; }
 .checks li.on .box { animation: tickPop .35s ease; }
 @keyframes tickPop { 50% { transform: scale(1.25); } }
-@media (prefers-reduced-motion: reduce) {
-  .go, .go::after, .cta-note { animation: none; }
-}
 .center { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .hint { font-size: 13px; color: var(--muted); text-align: center; }
 
 /* Phong bì */
 .env-wrap { display: flex; flex-direction: column; gap: 14px; }
 .env-wrap h2 { margin: 0; font-size: 22px; font-weight: 800; text-align: center; }
-.envelope { position: relative; background: var(--env); transition: background .4s; border-radius: 6px; padding: 26px 20px 20px; overflow: hidden; }
-.envelope::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 70px; background: var(--env-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .6s; transform-origin: top; }
+.envelope { position: relative; background: var(--env); transition: background .4s; border-radius: 6px; padding: 26px 20px 20px; overflow: hidden; perspective: 700px; }
+.envelope::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 70px; background: var(--env-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .8s cubic-bezier(.4,0,.2,1), opacity .35s .55s, background .4s; transform-origin: top; z-index: 1; }
 .envelope.open::before { transform: rotateX(180deg); opacity: 0; }
-.seal { position: relative; margin: 0 auto 14px; width: 68px; height: 68px; filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--ink) 25%, transparent)); animation: sealWobble 3s ease-in-out infinite; }
+.seal { position: relative; z-index: 2; margin: 0 auto 14px; width: 68px; height: 68px; filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--ink) 25%, transparent)); animation: sealWobble 3s ease-in-out infinite; }
 .seal svg { display: block; width: 100%; height: 100%; }
 .seal .wax { fill: var(--rose); transition: fill .4s; }
 .seal .ring { fill: none; stroke: color-mix(in srgb, var(--paper) 55%, transparent); stroke-width: 1.5; stroke-dasharray: 2 3; }
 .seal .heart { fill: var(--paper); transition: fill .4s; }
-.seal text { font: 800 12px var(--f-mono); fill: var(--rose); transition: fill .4s; }
+.seal text { font: 700 17px var(--f-hand); fill: var(--rose); transition: fill .4s; }
 @keyframes sealWobble { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-8deg); } 90% { transform: rotate(7deg); } 95% { transform: rotate(-4deg); } }
+.envelope.unsealing .seal { animation: sealPop .6s cubic-bezier(.5,0,.75,0) forwards; }
+@keyframes sealPop { 0% { transform: scale(1); } 30% { transform: scale(1.2) rotate(-8deg); } 100% { transform: translateY(-46px) scale(.3) rotate(30deg); opacity: 0; } }
 .envelope.open .seal { display: none; }
+.lock.leaving { animation: lockOut .45s ease forwards; pointer-events: none; }
+@keyframes lockOut { to { opacity: 0; transform: translateY(14px); } }
 .lock { position: relative; display: flex; flex-direction: column; gap: 10px; }
 .lock label { font-weight: 700; text-align: center; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; }
@@ -185,9 +186,19 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 .row input:focus-visible { outline: 2px solid var(--rose); outline-offset: 1px; }
 .msg { margin: 0; font-size: 13px; text-align: center; color: var(--ink); min-height: 20px; }
 .letter { position: relative; background: var(--paper); border-radius: 4px; padding: 22px 20px; line-height: 1.8; box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 15%, transparent);
-  background-image: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px); animation: rise .7s ease-out; }
+  background-image: repeating-linear-gradient(transparent 0 27px, var(--rule) 27px 28px); transform-origin: 50% 0; }
+.letter.show { animation: unfold 1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes unfold { 0% { opacity: 0; transform: translateY(60px) scaleY(.25); } 55% { opacity: 1; transform: translateY(-10px) scaleY(1.03); } 100% { transform: none; } }
+.letter.show p { opacity: 0; animation: lineIn .6s ease forwards; }
+.letter.show p:nth-child(1) { animation-delay: .6s; }
+.letter.show p:nth-child(2) { animation-delay: .95s; }
+.letter.show p:nth-child(3) { animation-delay: 1.3s; }
+.letter.show p:nth-child(4) { animation-delay: 1.65s; }
+@keyframes lineIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.letter.show .from { opacity: 1; animation: signIt 1.1s ease-in-out 2s both; }
+@keyframes signIt { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 -10% 0 0); } }
 .letter p { margin: 0 0 10px; }
-.letter .from { font-family: var(--f-hand); font-size: 28px; color: var(--rose); text-align: right; margin: 0; }
+.letter .from { font-family: var(--f-hand); font-size: 28px; color: var(--rose); width: fit-content; margin: 0 0 0 auto; padding: 0 4px; }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 footer { text-align: center; font: 12px var(--f-mono); color: var(--muted); }
 /* Bộ chọn màu */
@@ -202,7 +213,6 @@ footer { text-align: center; font: 12px var(--f-mono); color: var(--muted); }
 .sw[aria-pressed="true"] { border-color: var(--ink); }
 .sw i { display: block; width: 100%; height: 100%; border-radius: 50%; }
 html, body, .ticket, .letter, .picker { transition: background-color .4s, color .4s; }
-@media (prefers-reduced-motion: reduce) { .stamp.down, .letter { animation: none; opacity: .9; transform: rotate(-14deg); } .letter { opacity: 1; transform: none; } .envelope::before { transition: none; } .seal { animation: none; } }
 </style>
 </head>
 <body>
@@ -276,7 +286,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
   <section class="env-wrap" aria-labelledby="envTitle">
     <h2 id="envTitle">Có một lá thư gửi kèm phiếu</h2>
     <div class="envelope" id="envelope">
-      <div class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="wax" d="M32.0 1.0 Q36.9 4.4 42.6 2.9 Q46.0 7.8 51.9 8.3 Q53.4 14.0 58.8 16.5 Q58.3 22.4 62.5 26.6 Q60.0 32.0 62.5 37.4 Q58.3 41.6 58.8 47.5 Q53.4 50.0 51.9 55.7 Q46.0 56.2 42.6 61.1 Q36.9 59.6 32.0 63.0 Q27.1 59.6 21.4 61.1 Q18.0 56.2 12.1 55.7 Q10.6 50.0 5.2 47.5 Q5.7 41.6 1.5 37.4 Q4.0 32.0 1.5 26.6 Q5.7 22.4 5.2 16.5 Q10.6 14.0 12.1 8.3 Q18.0 7.8 21.4 2.9 Q27.1 4.4 32.0 1.0Z"/><circle class="ring" cx="32" cy="32" r="22"/><g transform="translate(0 2.5)"><path class="heart" d="M32 45 C20 37 16 31 16 25.5 C16 21 19.5 18 23.5 18 C27 18 30 20 32 23 C34 20 37 18 40.5 18 C44.5 18 48 21 48 25.5 C48 31 44 37 32 45Z"/><text x="32" y="33.5" text-anchor="middle">L</text></g></svg></div>
+      <div class="seal" aria-hidden="true"><svg viewBox="0 0 64 64"><path class="wax" d="M32.0 1.0 Q36.9 4.4 42.6 2.9 Q46.0 7.8 51.9 8.3 Q53.4 14.0 58.8 16.5 Q58.3 22.4 62.5 26.6 Q60.0 32.0 62.5 37.4 Q58.3 41.6 58.8 47.5 Q53.4 50.0 51.9 55.7 Q46.0 56.2 42.6 61.1 Q36.9 59.6 32.0 63.0 Q27.1 59.6 21.4 61.1 Q18.0 56.2 12.1 55.7 Q10.6 50.0 5.2 47.5 Q5.7 41.6 1.5 37.4 Q4.0 32.0 1.5 26.6 Q5.7 22.4 5.2 16.5 Q10.6 14.0 12.1 8.3 Q18.0 7.8 21.4 2.9 Q27.1 4.4 32.0 1.0Z"/><circle class="ring" cx="32" cy="32" r="22"/><g transform="translate(0 2.5)"><path class="heart" d="M32 45 C20 37 16 31 16 25.5 C16 21 19.5 18 23.5 18 C27 18 30 20 32 23 C34 20 37 18 40.5 18 C44.5 18 48 21 48 25.5 C48 31 44 37 32 45Z"/><text x="32.7" y="35" text-anchor="middle">L</text></g></svg></div>
       <form class="lock" id="lockForm">
         <label for="dob">Nhập ngày sinh của em để mở (ngày/tháng)</label>
         <div class="row">
@@ -299,7 +309,7 @@ html, body, .ticket, .letter, .picker { transition: background-color .4s, color 
 
 <script>
 const CONFIG = { birthday: "29/11" };
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = false; // Luôn bật hiệu ứng (pháo giấy, nhấp nháy, rung lắc), kể cả máy bật giảm chuyển động
 
 // ====== Theme màu: [tên, nền bàn, giấy, chữ, chữ phụ, kẻ dòng, màu nhấn, màu dấu PASS, phong bì, nắp phong bì] ======
 const THEMES = [
@@ -410,10 +420,19 @@ document.getElementById("lockForm").addEventListener("submit", e => {
   e.preventDefault();
   const norm = s => s.split("/").map(n => String(parseInt(n, 10))).join("/");
   if (norm(dob.value) === norm(CONFIG.birthday)) {
-    e.target.hidden = true;
-    document.getElementById("envelope").classList.add("open");
-    document.getElementById("letter").hidden = false;
-    confetti();
+    const form = e.target, env = document.getElementById("envelope"), letter = document.getElementById("letter");
+    if (form.classList.contains("leaving")) return;
+    msg.textContent = "";
+    // 1. Ô nhập mờ đi, con dấu bật ra
+    form.classList.add("leaving"); env.classList.add("unsealing");
+    // 2. Nắp phong bì lật mở
+    setTimeout(() => { form.hidden = true; env.classList.add("open"); }, 550);
+    // 3. Lá thư trượt ra và mở ra, chữ hiện dần, ký tên
+    setTimeout(() => {
+      letter.hidden = false; letter.classList.add("show");
+      letter.scrollIntoView({ behavior: "smooth", block: "center" });
+      confetti();
+    }, 1250);
   } else msg.textContent = "Chưa đúng rồi, em thử lại nha. Gợi ý: là hôm nay đó.";
 });
 </script>

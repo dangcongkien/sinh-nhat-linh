@@ -164,7 +164,7 @@ body { font-family: var(--f-head); font-size: 15px; line-height: 1.6; overflow-x
 /* Phong bì */
 .env-wrap { display: flex; flex-direction: column; gap: 14px; }
 .env-wrap h2 { margin: 0; font-size: 22px; font-weight: 800; text-align: center; }
-.envelope { position: relative; background: var(--env); transition: background .4s, height .7s cubic-bezier(.2,.8,.2,1); border-radius: 6px; padding: 26px 20px 20px; overflow: hidden; perspective: 700px; }
+.envelope { position: relative; display: flex; flex-direction: column; justify-content: center; background: var(--env); transition: background .4s; border-radius: 6px; padding: 26px 20px 20px; overflow: hidden; perspective: 700px; }
 .envelope::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 70px; background: var(--env-flap); clip-path: polygon(0 0, 100% 0, 50% 100%); transition: transform .8s cubic-bezier(.4,0,.2,1), opacity .35s .55s, background .4s; transform-origin: top; z-index: 1; }
 .envelope.open::before { transform: rotateX(180deg); opacity: 0; }
 .seal { position: relative; z-index: 2; margin: 0 auto 14px; width: 68px; height: 68px; filter: drop-shadow(0 3px 2px color-mix(in srgb, var(--ink) 25%, transparent)); animation: sealWobble 3s ease-in-out infinite; }
@@ -428,8 +428,6 @@ document.getElementById("lockForm").addEventListener("submit", e => {
     const form = e.target, env = document.getElementById("envelope"), letter = document.getElementById("letter");
     if (form.classList.contains("leaving")) return;
     msg.textContent = "";
-    // Giữ nguyên chiều cao phong bì trong lúc đổi từ ô nhập sang lá thư, để trang không bị co lại
-    env.style.height = env.offsetHeight + "px";
     // 1. Ô nhập mờ đi, con dấu bật ra
     form.classList.add("leaving"); env.classList.add("unsealing");
     // 2. Nắp phong bì lật mở
@@ -439,9 +437,6 @@ document.getElementById("lockForm").addEventListener("submit", e => {
       letter.hidden = false;
       foldLetter(letter);
       letter.classList.add("show");
-      // Phong bì giãn mượt tới chiều cao của lá thư, xong thì trả về tự động
-      env.style.height = env.scrollHeight + "px";
-      setTimeout(() => { env.style.height = ""; }, 800);
       letter.scrollIntoView({ behavior: "smooth", block: "center" });
       setTimeout(() => letter.classList.add("u1"), 900);   // mở nếp trên
       setTimeout(() => letter.classList.add("u3"), 1600);  // mở nếp dưới, rồi ký tên
@@ -450,6 +445,22 @@ document.getElementById("lockForm").addEventListener("submit", e => {
     }, 1250);
   } else msg.textContent = "Chưa đúng rồi, em thử lại nha. Gợi ý: là hôm nay đó.";
 });
+
+// Phong bì luôn cao bằng lúc đã mở thư, để khi mở không bị co lại hay dài ra
+function sizeEnvelope() {
+  const env = document.getElementById("envelope"), letter = document.getElementById("letter");
+  if (!letter.hidden) return;
+  const cs = getComputedStyle(env);
+  letter.style.cssText = "position:absolute;visibility:hidden;left:" + cs.paddingLeft + ";right:" + cs.paddingRight;
+  letter.hidden = false;
+  const h = letter.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  letter.hidden = true;
+  letter.style.cssText = "";
+  env.style.minHeight = Math.ceil(h) + "px";
+}
+sizeEnvelope();
+if (document.fonts) document.fonts.ready.then(sizeEnvelope);
+addEventListener("resize", sizeEnvelope);
 
 // Chia lá thư thành 3 nếp bằng nhau; mỗi nếp hiện đúng 1/3 nội dung của cùng một tờ giấy
 function foldLetter(el) {
